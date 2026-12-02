@@ -1,4 +1,4 @@
-# Handoff: Dent Lines
+﻿# Handoff: Dent Lines
 
 Where things stand, for whoever picks this up next (Derek, Claude in chat, or Claude Code).
 Update it at the end of every working session. Newest notes at the top of each section.
@@ -7,7 +7,7 @@ Update it at the end of every working session. Newest notes at the top of each s
 
 | Item | State |
 |---|---|
-| Local run | Works: `docker compose up --build -d` → http://localhost:8102 (landing page), http://localhost:8102/app/ (the board), `/health` ok. Blue "Local" banner on the landing page only. |
+| Local run | Works: `docker compose up --build -d` â†’ http://localhost:8102 (landing page), http://localhost:8102/app/ (the board), `/health` ok. Blue "Local" banner on the landing page only. |
 | GitHub repo + CI | Not yet. To be `BridgeLaneLabs/dentlines`, made from `project-template`. |
 | UAT (`uat-dentlines.bridgelanelabs.com`) | Address exists and is behind Cloudflare Access, but it's a route on the **bridgelanelabs-web-uat** tunnel (shows that site's coming-soon page). Needs its own `dentlines-uat` tunnel. |
 | Production | `dentlines.bridgelanelabs.com` is a route on the **bridgelanelabs-web-prod** tunnel (coming-soon page). Needs its own `dentlines-prod` tunnel. |
@@ -19,14 +19,14 @@ Update it at the end of every working session. Newest notes at the top of each s
 2. Create `BridgeLaneLabs/dentlines` and push the first commit (needs Derek's yes).
 3. Cloudflare: create tunnels `dentlines-uat` and `dentlines-prod`; move the `uat-dentlines` / `dentlines` public hostnames off the bridgelanelabs-web tunnels onto them (service `HTTP`, `web:8000`). Access login stays on the UAT address.
 4. On `bll-prod-01`: `/opt/bll/dentlines-uat/` and `/opt/bll/dentlines/`, each with `compose.prod.yaml` and `.env` (`TUNNEL_TOKEN`, `IMAGE_TAG=uat` / `prod`). Make the GHCR package public, like bridgelanelabs-web's.
-5. Derek checks UAT, says "promote" → Promote to production.
+5. Derek checks UAT, says "promote" â†’ Promote to production.
 6. Then remove `dentlines` from `PLACEHOLDERS` in bridgelanelabs-web's `app/main.py`.
 
 ## Done 2026-12-02 (Derek's feedback)
 
 - Landing page: how-to-use section removed (these become phone apps). About & support link in the nav and footer.
 - `/about/`: "brought to you by Bridge Lane Labs", website, support email, Discord, and a thank-you to DDR.
-- DDR homage: white parts of `docs/ddr_logo.jpg` as `site/app/ddr-mark.png`, tiny and ~16% opacity in the board's lower left (and on the landing page's phone picture).
+- DDR homage: white parts of `docs/ddr_logo.jpg` as `site/app/ddr-mark.png`, tiny and ~16% opacity in the board's lower right (and on the landing page's phone picture).
 - Free web version of the board (`FREE = true` in `site/app/index.html`): only horizontal-line presets work (angle 90, lines run the full width); the rest show greyed with "Paid". Angle slider and grid/rings/checker types locked. Phone apps set `FREE = false`.
 - **Scott doesn't want the full version given away.** The landing page advertises the full software and never mentions free/paid/cost. "Open Dent Lines" opens the demo (horizontal patterns only). The full version on UAT/local is internal only, and the landing page there says so.
 - Production serves the free board; UAT and local serve the full board (main.py swaps in `FREE = false`), so paid features are testable behind the UAT login. `/app/?free` shows the free version on UAT/local.
