@@ -40,6 +40,7 @@
   /* A small nod to DDR, whose idea this was. */
   #ddr {
     position: fixed; width: 44px; height: 44px; opacity: .35; pointer-events: none;
+    mix-blend-mode: difference; /* white on dark, dark on white: shows on any pattern */
     left: calc(env(safe-area-inset-left) + 12px); bottom: calc(env(safe-area-inset-bottom) + 12px);
   }
   .exit {
