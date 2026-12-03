@@ -73,6 +73,17 @@ Build once, promote the same image. Servers pull updates; nothing pushes into a 
 
 Each project on a server has a folder `/opt/bll/<project>/` holding only `compose.prod.yaml` and `.env` (`TUNNEL_TOKEN`, `IMAGE_TAG=uat` or `prod`), and its own tunnel container, so projects never share a router or network.
 
+**Setting up a folder on the server (once per project, per environment):**
+
+```bash
+mkdir -p /opt/bll/<project>-uat && cd /opt/bll/<project>-uat        # prod: /opt/bll/<project>
+curl -fsSLO https://raw.githubusercontent.com/BridgeLaneLabs/<repo>/main/compose.prod.yaml
+printf 'COMPOSE_PROJECT_NAME=<project>-uat\nIMAGE_TAG=uat\nTUNNEL_TOKEN=\n' > .env && chmod 600 .env && nano .env
+docker compose -f compose.prod.yaml up -d && sleep 10 && docker compose -f compose.prod.yaml logs tunnel | grep -i registered
+```
+
+`curl` only downloads the compose file, once. After that, updates are pulls. `COMPOSE_PROJECT_NAME` must differ between UAT and prod (`<project>-uat` / `<project>`): `compose.prod.yaml` sets a fixed `name:`, so without it the two would replace each other's containers on the same server.
+
 ## Cloudflare setup (once per project, per environment)
 
 1. **Tunnel:** Networking → Tunnels → Create, type Cloudflared, named `<project>-uat` or `<project>-prod`. Copy the token (Docker install command, everything after `--token`) into that server's `.env`. Never into git or a chat.
@@ -80,6 +91,12 @@ Each project on a server has a folder `/opt/bll/<project>/` holding only `compos
 3. **UAT only, add a login:** Zero Trust → Access → Applications → Self-hosted, the UAT address, policy allowing your and the customer's emails (one-time PIN).
 
 Cloudflare provides HTTPS; servers never get certificates. Free plan: Access allows up to 50 people.
+
+**Gotchas we've hit (check these first):**
+
+- **"I never got my login code."** Cloudflare only emails a code to addresses in the Access policy's **Include → Emails** list. Anyone else still sees "code sent" but gets nothing (on purpose, so outsiders can't probe who's allowed). Before you send a customer the UAT link, add their email to the policy. To check an attempt: **Logs → Access**. Codes come from `noreply@notify.cloudflare.com` and can land in spam or Gmail's Promotions/Updates tab.
+- **Still seeing the old page after setting up a new tunnel.** An address can only be on one tunnel. If it was a route on another tunnel (for example a coming-soon page on bridgelanelabs-web), delete it there first: **Networking → Tunnels → old tunnel → Routes**. Then add it on the new one. If adding says the DNS record already exists, delete that CNAME under **DNS → Records** and add the route again.
+- **Already signed in.** One Access sign-in covers every UAT address for about a day. Use a private window to see what a customer sees.
 
 ## Standard extras (every project, from day one)
 
