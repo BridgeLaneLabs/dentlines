@@ -17,3 +17,6 @@ ios/App/Pods/
 *.jks
 .DS_Store
 Thumbs.db
+
+# Test runs
+.pytest_cache/
