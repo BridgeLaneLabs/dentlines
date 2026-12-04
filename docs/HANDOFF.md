@@ -1,4 +1,4 @@
-﻿# Handoff: Dent Lines
+# Handoff: Dent Lines
 
 Where things stand, for whoever picks this up next (Derek, Claude in chat, or Claude Code).
 Update it at the end of every working session. Newest notes at the top of each section.
@@ -7,20 +7,19 @@ Update it at the end of every working session. Newest notes at the top of each s
 
 | Item | State |
 |---|---|
-| Local run | Works: `docker compose up --build -d` â†’ http://localhost:8102 (landing page), http://localhost:8102/app/ (the board), `/health` ok. Blue "Local" banner on the landing page only. |
-| GitHub repo + CI | Not yet. To be `BridgeLaneLabs/dentlines`, made from `project-template`. |
-| UAT (`uat-dentlines.bridgelanelabs.com`) | Address exists and is behind Cloudflare Access, but it's a route on the **bridgelanelabs-web-uat** tunnel (shows that site's coming-soon page). Needs its own `dentlines-uat` tunnel. |
-| Production | `dentlines.bridgelanelabs.com` is a route on the **bridgelanelabs-web-prod** tunnel (coming-soon page). Needs its own `dentlines-prod` tunnel. |
+| Local run | Works: `docker compose up --build -d` → http://localhost:8102 (landing page), http://localhost:8102/app/ (the board), `/health` ok. Blue "Local" banner on the landing page only. |
+| GitHub repo + CI | `BridgeLaneLabs/dentlines` (public), CI green. GHCR image is public. |
+| UAT (`uat-dentlines.bridgelanelabs.com`) | Running on `bll-prod-01` in `/opt/bll/dentlines-uat/` (`COMPOSE_PROJECT_NAME=dentlines-uat`, `IMAGE_TAG=uat`), own tunnel `dentlines-uat`, behind Cloudflare Access (Derek + Scott). Serves the **full** board. |
+| Production | Not yet. `df7ff3f` is already tagged `:prod` (early promote), but no prod folder or `dentlines-prod` tunnel exists; `dentlines.bridgelanelabs.com` is still a route on the **bridgelanelabs-web-prod** tunnel (coming-soon page). |
 | Alerts | None yet. |
 
 ## Next steps (in order)
 
-1. Derek reviews the landing page locally.
-2. Create `BridgeLaneLabs/dentlines` and push the first commit (needs Derek's yes).
-3. Cloudflare: create tunnels `dentlines-uat` and `dentlines-prod`; move the `uat-dentlines` / `dentlines` public hostnames off the bridgelanelabs-web tunnels onto them (service `HTTP`, `web:8000`). Access login stays on the UAT address.
-4. On `bll-prod-01`: `/opt/bll/dentlines-uat/` and `/opt/bll/dentlines/`, each with `compose.prod.yaml` and `.env` (`TUNNEL_TOKEN`, `IMAGE_TAG=uat` / `prod`). Make the GHCR package public, like bridgelanelabs-web's.
-5. Derek checks UAT, says "promote" â†’ Promote to production.
-6. Then remove `dentlines` from `PLACEHOLDERS` in bridgelanelabs-web's `app/main.py`.
+1. Derek and Scott check UAT; Derek says "promote".
+2. Promote to production for the approved commit (re-run if newer than `df7ff3f`).
+3. Cloudflare: tunnel `dentlines-prod`; move the `dentlines.bridgelanelabs.com` route off bridgelanelabs-web-prod onto it (`http://web:8000`).
+4. On `bll-prod-01`: `/opt/bll/dentlines/` (`COMPOSE_PROJECT_NAME=dentlines`, `IMAGE_TAG=prod`), steps in `docs/WORKFLOW.md`.
+5. Then remove `dentlines` from `PLACEHOLDERS` in bridgelanelabs-web's `app/main.py`.
 
 ## Done 2026-12-02 (Derek's feedback)
 
@@ -50,6 +49,7 @@ Update it at the end of every working session. Newest notes at the top of each s
 - (Derek, 2026-12-02) "Tap to place a vertical line" mode: tap anywhere on the board to put a line there. Full version. Needs its own tap handling, since taps currently switch patterns or open the menu.
 - Why the demo is horizontal-only: on a phone, horizontal lines are the short ones, so the demo is a little useful but not really.
 - Capacitor wrap for the App Store and Google Play.
+  - Phone apps: full brightness while the board is open (Derek, 2026-12-02). Android: window brightness, reverts by itself when the app leaves the front. iPhone: save the user's brightness on open, set 100%, restore it on background/close. Capacitor community "screen-brightness" plugin covers both.
 - A service worker so the board truly works offline once installed (today it needs a connection to load).
 - `thousandaires.trickledownmovement.com` has an identical copy of the board; it's to be removed (TDM, separate work).
 
